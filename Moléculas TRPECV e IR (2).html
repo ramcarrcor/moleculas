@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moléculas TRPECV e IR</title>
+<meta name="claude:search" content="Visor y constructor de moléculas: ejemplos inorgánicos con geometría TRPECV (VSEPR) y un modo libre donde se colocan átomos y enlaces para armar cadenas de carbono, grupos funcionales e isómeros. Muestra el modelo 3D con longitudes y ángulos, detecta grupos funcionales y dibuja un espectro IR simulado. Parecido a un editor molecular con espectro infrarrojo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0d1512,#e8f2ec);--mute:light-dark(#56665f,#97aba1);--em:#00a86b;--pk:light-dark(#ffd6e0,#3a1d27);--line:light-dark(#dbe4df,#1b3a2c);--panel:light-dark(#f2f7f4,#0a2118);--lp:light-dark(rgba(120,60,200,.28),rgba(190,140,255,.30));--bad:light-dark(#c8102e,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--em);color:#04140d;padding:20px 0 18px}
+header h1{font-size:clamp(30px,4.6vw,48px);font-weight:800}
+header p{margin:6px 0 12px;max-width:72ch}
+.tabs{display:flex;gap:0;margin-bottom:14px;border:2px solid #04140d;border-radius:12px;width:max-content;max-width:100%;overflow:hidden}
+.tabs button{min-height:44px;padding:6px 16px;border:0;background:transparent;font-weight:800;color:#04140d}
+.tabs button[aria-selected=true]{background:#04140d;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #04140d;background:transparent;font-weight:600;color:#04140d}
+.chips button[aria-pressed=true]{background:#04140d;color:#fff}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Moléculas: forma TRPECV y espectro IR</h1>
+    <p id="sub">Elija una molécula, gírela arrastrando y compare el ángulo ideal de la TRPECV con el real. Abajo, su espectro infrarrojo simulado.</p>
+    <div class="tabs" role="tablist"><button role="tab" id="tEx" aria-selected="true">Ejemplos TRPECV</button><button role="tab" id="tFr" aria-selected="false">Modo libre</button></div>
+    <div class="chips" id="chips" role="group" aria-label="Moléculas de ejemplo"></div>
+  </div>
+</header>
+
+<style>
+.edsec{padding:20px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.tools span{font-size:13px;color:var(--mute);margin:0 4px 0 8px}
+.tools button{min-height:44px;min-width:44px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ed{display:block;width:100%;height:360px;background:var(--panel);border:1px solid var(--line);border-radius:14px;touch-action:none;user-select:none}
+.how{font-size:14px;color:var(--mute);margin:8px 0}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pre button{min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+</style>
+<section class="wrap edsec" id="edSec" hidden aria-label="Constructor">
+  <div class="tools" id="tools">
+    <span>Átomo</span>
+    <button data-t="C" aria-pressed="true">C</button><button data-t="H">H</button><button data-t="O">O</button><button data-t="N">N</button><button data-t="S">S</button><button data-t="F">F</button><button data-t="Cl">Cl</button><button data-t="Br">Br</button><button data-t="I">I</button>
+    <span>Enlace</span>
+    <button data-b="1" aria-pressed="true">—</button><button data-b="2">=</button><button data-b="3">≡</button>
+    <span>Editar</span>
+    <button data-t="move">Mover</button><button data-t="del">Borrar</button><button id="bUndo">Deshacer</button><button id="bClear">Limpiar</button>
+  </div>
+  <svg id="ed" aria-label="Lienzo para armar la molécula"></svg>
+  <p class="how">Toque el lienzo para poner un átomo. Arrastre desde un átomo para enlazar uno nuevo (o suelte sobre otro para unirlos). Toque un átomo del mismo elemento para alargar la cadena en zigzag, o de otro elemento para cambiarlo. Toque un enlace para subir su orden. Los H se completan solos según la valencia.</p>
+  <div class="pre" id="pre" aria-label="Ejemplos de prueba"></div>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;padding:22px 0}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;align-self:start}
+#cv{display:block;width:100%;height:min(62vh,520px);touch-action:none;cursor:grab}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.ctrl button{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.arp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:14px;border-top:1px solid var(--line);background:var(--bg)}
+@media(max-width:560px){.arp{grid-template-columns:minmax(0,1fr)}}
+.qr{width:236px;min-height:236px;padding:8px;background:#fff;border-radius:10px;color:#04140d;font-size:14px}
+.qr img,.qr canvas{display:block;max-width:100%}
+.arp h3{font-size:19px;margin:0 0 4px}.arp p{margin:4px 0;font-size:15px}
+.arb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.arb a,.arb button{min-height:44px;display:inline-flex;align-items:center;padding:6px 14px;border-radius:10px;border:0;background:var(--em);color:#04140d;font-weight:600;text-decoration:none}
+.arb button{background:var(--ink);color:var(--bg)}
+.arp input{width:100%;font:16px inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.lab{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.arp details{margin-top:10px;font-size:15px}.arp summary{cursor:pointer;font-weight:600;min-height:32px}
+.arp ol{padding-left:20px;margin:6px 0}
+.hint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mute)}
+.info h2{font-size:clamp(34px,5vw,52px);font-weight:800}
+.info .nm{color:var(--mute);margin:4px 0 14px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.facts div{background:var(--panel);border-radius:10px;padding:10px 12px}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.facts span{font-size:18px;font-weight:600}
+.cmp{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;background:var(--pk);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.cmp strong{font-size:30px;line-height:1}
+.info h3{font-size:18px;margin:16px 0 6px}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:400}
+.ang tbody tr{cursor:pointer}
+tr.sel td{background:var(--pk)}
+.note{font-size:15px;border-left:4px solid var(--em);padding:4px 0 4px 12px;margin-top:14px}
+.warn{color:var(--bad);border-left-color:var(--bad)}
+.gch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.gch b{background:var(--em);color:#04140d;padding:4px 12px;border-radius:999px;font-size:15px}
+.sv button{min-height:40px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.big{min-height:44px;padding:6px 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+</style>
+<main class="wrap main">
+  <section class="stage" aria-label="Modelo 3D">
+    <span class="hint">Arrastre para girar · rueda para acercar</span>
+    <canvas id="cv"></canvas>
+    <div class="ctrl">
+      <button id="bRot" aria-pressed="true">Auto‑giro</button>
+      <button id="bLen" aria-pressed="true">Longitudes</button>
+      <button id="bLp" aria-pressed="true">Pares libres</button>
+      <button id="bReset">Reiniciar vista</button>
+      <button id="bAr" aria-pressed="false">Ver en RA (celular)</button>
+    </div>
+    <div id="arP" class="arp" hidden>
+      <div id="qr" class="qr" aria-label="Código QR"></div>
+      <div>
+        <h3>Escanee con su celular</h3>
+        <p id="arMsg"></p>
+        <div class="arb"><a id="arOpen" target="_blank" rel="noopener">Abrir enlace</a><button id="arCopy">Copiar enlace</button></div>
+        <input id="arLink" readonly aria-label="Enlace de realidad aumentada">
+        <label class="lab">Dirección https de su página RA<input id="arBase" placeholder="https://su-usuario.github.io/moleculas-ra/" inputmode="url"></label>
+        <details><summary>Cómo publicar la página RA (una sola vez, ~10 min)</summary>
+          <ol>
+            <li>Cree una cuenta gratis en github.com.</li>
+            <li>Pulse <b>New repository</b>, nómbrelo <code>moleculas-ra</code>, déjelo <b>Public</b> y pulse <b>Create repository</b>.</li>
+            <li>Pulse <b>uploading an existing file</b> y suba el archivo <code>ra.html</code> (está en el chat donde se creó esta app) <b>renombrado como</b> <code>index.html</code>. Pulse <b>Commit changes</b>.</li>
+            <li>Vaya a <b>Settings → Pages</b>. En <i>Source</i> elija <b>Deploy from a branch</b>, rama <b>main</b>, carpeta <b>/ (root)</b>, y <b>Save</b>.</li>
+            <li>En uno o dos minutos su página vive en <code>https://SU-USUARIO.github.io/moleculas-ra/</code>. Pegue esa dirección arriba.</li>
+          </ol>
+          <p>Android: Chrome con «Servicios de Google Play para RA». iPhone: Safari. Escala: 1 Å = 5 cm, y puede pellizcar para agrandarla.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section class="info" id="info" aria-live="polite"></section>
+</main>
+
+<style>
+.ir{background:var(--pk);padding:24px 0 20px}
+.ir h2{font-size:clamp(26px,3.6vw,38px);font-weight:800}
+.ir p{margin:6px 0 12px;max-width:78ch}
+#spec{display:block;width:100%;height:320px;background:var(--bg);border-radius:12px}
+.modes{padding:22px 0}
+.modes tbody tr{cursor:pointer}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:600}
+.on{background:var(--em);color:#04140d}.off{background:var(--line);color:var(--ink)}
+</style>
+<section class="ir">
+  <div class="wrap">
+    <h2 id="irT">Espectro IR</h2>
+    <p id="irP"></p>
+    <svg id="spec" role="img" aria-label="Espectro IR simulado"></svg>
+    <p style="font-size:13px;margin-top:8px" id="irN"></p>
+  </div>
+</section>
+
+<section class="wrap modes">
+  <h2 style="font-size:28px;font-weight:800" id="mtT">Modos normales</h2>
+  <p id="cnt" style="margin:6px 0 10px"></p>
+  <div class="scroll"><table class="stack" id="mt"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.tasks{background:var(--ink);color:var(--bg);padding:28px 0}
+.tasks h2{font-size:clamp(26px,3.6vw,38px);font-weight:800;margin-bottom:12px}
+.tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.tk div{border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);border-radius:12px;padding:14px}
+.tk h3{font-size:19px;margin-bottom:6px}
+.tk pre{background:color-mix(in srgb,var(--bg) 12%,transparent);padding:10px;border-radius:8px;font-size:13px}
+footer{padding:18px 0 30px;font-size:13px;color:var(--mute)}
+</style>
+<section class="tasks">
+  <div class="wrap">
+    <h2>Cuatro tareas de 10 minutos</h2>
+    <div class="tk">
+      <div><h3>1 · Detective de ángulos</h3><p>En Ejemplos compare H₂O (104.5°) con H₂S (92.1°). Ambas son AX₂E₂. ¿Por qué el azufre se aleja tanto de 109.5°? Pista: tamaño del átomo central (regla de Drago).</p></div>
+      <div><h3>2 · Isómeros de función</h3><p>En Modo libre cargue Etanol, guárdelo; cargue Dimetil éter, guárdelo. Misma fórmula C₂H₆O. ¿Qué banda desaparece del IR y por qué esa sola banda basta para distinguirlos?</p></div>
+      <div><h3>3 · Geométricos</h3><p>Arme but‑2‑eno cis y trans (o cargue los ejemplos). Compare la banda C=C cerca de 1660 cm⁻¹ y la de 690 frente a 965 cm⁻¹. ¿Por qué en el trans la C=C casi no se ve?</p></div>
+      <div><h3>4 · Reto de código: NF₃</h3><p>Añada esta entrada al arreglo <code>MOLS</code> y compare su ángulo con NH₃.</p>
+<pre>{id:'NF3',f:'NF₃',n:'Trifluoruro de nitrógeno',c:'N',
+ axe:'AX₃E',eg:'Tetraédrica',mg:'Piramidal trigonal',
+ ideal:'&lt; 109.5°',g:G.pyr('F',1.365,102.4),
+ modes:[['ν1','A1',1032,1,.6,'estiramiento sim.'],
+  ['ν2','A1',647,1,.2,'paraguas'],
+  ['ν3','E',907,2,1,'estiramiento asim.'],
+  ['ν4','E',493,2,.1,'flexión']],note:'¿Por qué menor que NH₃?'}</pre></div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">Ejemplos: geometrías y frecuencias aproximadas en fase gas (NIST CCCBDB, Herzberg, Nakamoto). Modo libre: geometría 3D obtenida relajando longitudes de enlace típicas y ángulos de la TRPECV (sp³ 109.5°, −2.5° por par libre; sp² 120°; sp 180°), y espectro armado con una tabla de frecuencias de grupo. Intensidades relativas y anchos ilustrativos: es una simulación didáctica, no un espectro medido.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const D=Math.PI/180,$=s=>document.querySelector(s);
+const EL={H:{c:'#f4f4f4',r:.31,t:'#6b7a73'},B:{c:'#ffb5b5',r:.84,t:'#c05050'},C:{c:'#555555',r:.76,t:''},N:{c:'#3050f8',r:.71,t:'#2f4bd8'},O:{c:'#ff2a2a',r:.66,t:'#d81e1e'},F:{c:'#90e050',r:.57,t:'#3a8f1a'},Si:{c:'#d8b88a',r:1.11,t:'#9a7040'},P:{c:'#ff8000',r:1.07,t:'#c86400'},S:{c:'#ffd52a',r:1.05,t:'#a88300'},Cl:{c:'#1fd01f',r:1.02,t:'#178f17'},Br:{c:'#a62929',r:1.20,t:'#a62929'},Xe:{c:'#42a6b8',r:1.40,t:'#2a8090'},I:{c:'#9b30c0',r:1.39,t:'#8a2bb0'}};
+const nz=v=>{const l=Math.hypot(...v);return l<1e-9?[1,0,0]:v.map(x=>x/l)};
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const angOf=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot(nz(a),nz(b)))))/D;
+const SUB='₀₁₂₃₄₅₆₇₈₉',sb=n=>String(n).split('').map(d=>SUB[d]).join('');
+const L=(el,v,r,t='')=>({el,v:nz(v),r,t});
+const cs=a=>[Math.cos(a*D),Math.sin(a*D)];
+const G={
+ linear:(e,r,nlp)=>({lig:[L(e,[0,0,1],r),L(e,[0,0,-1],r)],lp:nlp?[0,120,240].map(a=>[...cs(a),0]):[]}),
+ bent:(e,r,th,nlp)=>{const h=th/2*D;return{lig:[L(e,[Math.sin(h),0,-Math.cos(h)],r),L(e,[-Math.sin(h),0,-Math.cos(h)],r)],lp:nlp==1?[[0,0,1]]:[[0,Math.sin(55*D),Math.cos(55*D)],[0,-Math.sin(55*D),Math.cos(55*D)]]}},
+ trig:(e,r)=>({lig:[90,210,330].map(a=>L(e,[...cs(a),0],r)),lp:[]}),
+ pyr:(e,r,th)=>{const ca=Math.sqrt((1+2*Math.cos(th*D))/3),sa=Math.sqrt(1-ca*ca);return{lig:[90,210,330].map(a=>{const[c,s]=cs(a);return L(e,[sa*c,sa*s,-ca],r)}),lp:[[0,0,1]]}},
+ tet:(e,r)=>({lig:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>L(e,v,r)),lp:[]}),
+ tbp:(e,ra,re)=>({lig:[L(e,[0,0,1],ra,'ax'),L(e,[0,0,-1],ra,'ax'),...[90,210,330].map(a=>L(e,[...cs(a),0],re,'ec'))],lp:[]}),
+ oct:(e,r)=>({lig:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(v=>L(e,v,r)),lp:[]}),
+ seesaw:(e,ra,re,aax,aeq)=>{const d=(180-aax)/2*D,h=aeq/2*D;return{lig:[L(e,[-Math.sin(d),0,Math.cos(d)],ra,'ax'),L(e,[-Math.sin(d),0,-Math.cos(d)],ra,'ax'),L(e,[-Math.cos(h),Math.sin(h),0],re,'ec'),L(e,[-Math.cos(h),-Math.sin(h),0],re,'ec')],lp:[[1,0,0]]}},
+ tsh:(e,ra,re,a)=>({lig:[L(e,[-1,0,0],re,'ec'),L(e,[-Math.cos(a*D),0,Math.sin(a*D)],ra,'ax'),L(e,[-Math.cos(a*D),0,-Math.sin(a*D)],ra,'ax')],lp:[[.5,.866,0],[.5,-.866,0]]}),
+ sqpyr:(e,ra,rb,a)=>({lig:[L(e,[0,0,1],ra,'ax'),...[0,90,180,270].map(p=>{const[c,s]=cs(p);return L(e,[Math.sin(a*D)*c,Math.sin(a*D)*s,Math.cos(a*D)],rb,'bas')})],lp:[[0,0,-1]]}),
+ sqpl:(e,r)=>({lig:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]].map(v=>L(e,v,r)),lp:[[0,0,1],[0,0,-1]]})
+};
+// modos: [nombre, simetría, ν cm-1, degeneración, intensidad relativa (null = inactivo IR), descripción]
+const MOLS=[
+{id:'H2O',f:'H₂O',n:'Agua',c:'O',axe:'AX₂E₂',eg:'Tetraédrica',mg:'Angular',ideal:'< 109.5°',g:G.bent('H',.958,104.5,2),
+ modes:[['ν1','A1',3657,1,.05,'estiramiento simétrico O–H'],['ν2','A1',1595,1,1,'flexión (tijera) H–O–H'],['ν3','B2',3756,1,.8,'estiramiento asimétrico O–H']],
+ note:'Dos pares libres repelen más que los pares de enlace y cierran el ángulo de 109.5° a 104.5°.'},
+{id:'H2S',f:'H₂S',n:'Sulfuro de hidrógeno',c:'S',axe:'AX₂E₂',eg:'Tetraédrica',mg:'Angular',ideal:'< 109.5°',g:G.bent('H',1.336,92.1,2),
+ modes:[['ν1','A1',2615,1,.1,'estiramiento simétrico S–H'],['ν2','A1',1183,1,1,'flexión H–S–H'],['ν3','B2',2626,1,.3,'estiramiento asimétrico S–H']],
+ note:'La TRPECV solo dice «menos de 109.5°»; el real (92°) se acerca a 90°: el azufre, grande y poco electronegativo, casi no hibrida. Bandas débiles en valor absoluto.'},
+{id:'CO2',f:'CO₂',n:'Dióxido de carbono',c:'C',axe:'AX₂',eg:'Lineal',mg:'Lineal',ideal:'180°',g:G.linear('O',1.160,0),
+ modes:[['ν1','Σg⁺',1333,1,null,'estiramiento simétrico (solo Raman)'],['ν2','Πu',667,2,.15,'flexión O–C–O'],['ν3','Σu⁺',2349,1,1,'estiramiento asimétrico C=O']],
+ note:'Lineal: 3N−5 modos. En el estiramiento simétrico el dipolo sigue en cero, así que el IR no lo ve.'},
+{id:'SO2',f:'SO₂',n:'Dióxido de azufre',c:'S',axe:'AX₂E',eg:'Trigonal plana',mg:'Angular',ideal:'< 120°',g:G.bent('O',1.431,119.3,1),
+ modes:[['ν1','A1',1151,1,.15,'estiramiento simétrico S=O'],['ν2','A1',518,1,.15,'flexión O–S–O'],['ν3','B2',1362,1,1,'estiramiento asimétrico S=O']],
+ note:'Un par libre frente a dos dominios de enlace dobles: el ángulo casi no baja de 120°.'},
+{id:'O3',f:'O₃',n:'Ozono',c:'O',axe:'AX₂E',eg:'Trigonal plana',mg:'Angular',ideal:'< 120°',g:G.bent('O',1.278,116.8,1),
+ modes:[['ν1','A1',1103,1,.05,'estiramiento simétrico O–O'],['ν2','A1',701,1,.04,'flexión'],['ν3','B2',1042,1,1,'estiramiento asimétrico O–O']],
+ note:'Las dos longitudes O–O son iguales (1.278 Å) por resonancia: entre un enlace simple y uno doble.'},
+{id:'NH3',f:'NH₃',n:'Amoniaco',c:'N',axe:'AX₃E',eg:'Tetraédrica',mg:'Piramidal trigonal',ideal:'< 109.5°',g:G.pyr('H',1.012,106.7),
+ modes:[['ν1','A1',3337,1,.05,'estiramiento simétrico N–H'],['ν2','A1',950,1,1,'«paraguas» (inversión)'],['ν3','E',3444,2,.05,'estiramiento asimétrico N–H'],['ν4','E',1627,2,.2,'flexión H–N–H']],
+ note:'Un solo par libre: el ángulo baja poco, de 109.5° a 106.7°. Compárelo con H₂O.'},
+{id:'PH3',f:'PH₃',n:'Fosfina',c:'P',axe:'AX₃E',eg:'Tetraédrica',mg:'Piramidal trigonal',ideal:'< 109.5°',g:G.pyr('H',1.420,93.3),
+ modes:[['ν1','A1',2323,1,.5,'estiramiento simétrico P–H'],['ν2','A1',992,1,.5,'paraguas'],['ν3','E',2328,2,.6,'estiramiento asimétrico P–H'],['ν4','E',1118,2,.4,'flexión H–P–H']],
+ note:'Mismo AXE que NH₃, pero 93°: el mismo efecto que en H₂S para un átomo del periodo 3.'},
+{id:'BF3',f:'BF₃',n:'Trifluoruro de boro',c:'B',axe:'AX₃',eg:'Trigonal plana',mg:'Trigonal plana',ideal:'120°',g:G.trig('F',1.307),
+ modes:[['ν1','A1′',888,1,null,'estiramiento simétrico (solo Raman)'],['ν2','A2″',691,1,.15,'flexión fuera del plano'],['ν3','E′',1454,2,1,'estiramiento asimétrico B–F'],['ν4','E′',480,2,.03,'flexión en el plano']],
+ note:'El boro tiene solo 6 electrones de valencia: sin pares libres, plano perfecto. Frecuencias para ¹¹B.'},
+{id:'SO3',f:'SO₃',n:'Trióxido de azufre',c:'S',axe:'AX₃',eg:'Trigonal plana',mg:'Trigonal plana',ideal:'120°',g:G.trig('O',1.420),
+ modes:[['ν1','A1′',1065,1,null,'estiramiento simétrico (solo Raman)'],['ν2','A2″',498,1,.15,'flexión fuera del plano'],['ν3','E′',1391,2,1,'estiramiento asimétrico S=O'],['ν4','E′',530,2,.1,'flexión en el plano']],
+ note:'Para la TRPECV un doble enlace cuenta como un solo dominio.'},
+{id:'SiH4',f:'SiH₄',n:'Silano',c:'Si',axe:'AX₄',eg:'Tetraédrica',mg:'Tetraédrica',ideal:'109.5°',g:G.tet('H',1.480),
+ modes:[['ν1','A1',2187,1,null,'estiramiento simétrico (Raman)'],['ν2','E',975,2,null,'flexión (Raman)'],['ν3','T2',2191,3,.8,'estiramiento asimétrico Si–H'],['ν4','T2',914,3,1,'flexión H–Si–H']],
+ note:'En moléculas tetraédricas solo los modos T2 son activos en IR.'},
+{id:'CCl4',f:'CCl₄',n:'Tetracloruro de carbono',c:'C',axe:'AX₄',eg:'Tetraédrica',mg:'Tetraédrica',ideal:'109.5°',g:G.tet('Cl',1.767),
+ modes:[['ν1','A1',459,1,null,'estiramiento simétrico (Raman)'],['ν2','E',217,2,null,'flexión (Raman)'],['ν3','T2',776,3,1,'estiramiento asimétrico C–Cl'],['ν4','T2',314,3,.05,'flexión Cl–C–Cl']],
+ note:'Tetraedro perfecto: el dipolo total es cero aunque cada enlace C–Cl sea polar.'},
+{id:'PCl5',f:'PCl₅',n:'Pentacloruro de fósforo',c:'P',axe:'AX₅',eg:'Bipirámide trigonal',mg:'Bipirámide trigonal',ideal:'90° y 120°',g:G.tbp('Cl',2.14,2.02),
+ modes:[['ν1','A1′',395,1,null,'estiramiento sim. ecuatorial (Raman)'],['ν2','A1′',370,1,null,'estiramiento sim. axial (Raman)'],['ν3','A2″',465,1,.4,'estiramiento asimétrico axial'],['ν4','A2″',299,1,.1,'flexión'],['ν5','E′',580,2,1,'estiramiento asimétrico ecuatorial'],['ν6','E′',281,2,.1,'flexión'],['ν7','E′',100,2,.05,'flexión'],['ν8','E″',261,2,null,'flexión (Raman)']],
+ note:'Los enlaces axiales (2.14 Å) son más largos que los ecuatoriales (2.02 Å): tienen tres vecinos a 90°.'},
+{id:'SF4',f:'SF₄',n:'Tetrafluoruro de azufre',c:'S',axe:'AX₄E',eg:'Bipirámide trigonal',mg:'Balancín',ideal:'< 180° y < 120°',g:G.seesaw('F',1.646,1.545,173.1,101.6),
+ modes:[['ν1','A1',892,1,.6,'estiramiento S–F ecuatorial'],['ν2','A1',558,1,.2,'estiramiento S–F axial'],['ν3','A1',353,1,.05,'flexión'],['ν4','A1',228,1,.03,'flexión'],['ν5','A2',437,1,null,'torsión (inactiva en IR)'],['ν6','B1',867,1,.9,'estiramiento asim. ecuatorial'],['ν7','B1',532,1,.2,'flexión'],['ν8','B2',730,1,1,'estiramiento asim. axial'],['ν9','B2',475,1,.1,'flexión']],
+ note:'El par libre se va a una posición ecuatorial (más espacio) y empuja todo lo demás: axial 173°, ecuatorial 102°.'},
+{id:'ClF3',f:'ClF₃',n:'Trifluoruro de cloro',c:'Cl',axe:'AX₃E₂',eg:'Bipirámide trigonal',mg:'Forma de T',ideal:'< 90°',g:G.tsh('F',1.698,1.598,87.5),
+ modes:[['ν1','A1',752,1,.6,'estiramiento Cl–F ecuatorial'],['ν2','A1',529,1,.3,'estiramiento sim. axial'],['ν3','A1',326,1,.1,'flexión'],['ν4','B1',702,1,1,'estiramiento asim. axial'],['ν5','B1',434,1,.2,'flexión en el plano'],['ν6','B2',364,1,.1,'flexión fuera del plano']],
+ note:'Dos pares libres ecuatoriales doblan los F axiales hacia el ecuatorial: 87.5° en lugar de 90°.'},
+{id:'XeF2',f:'XeF₂',n:'Difluoruro de xenón',c:'Xe',axe:'AX₂E₃',eg:'Bipirámide trigonal',mg:'Lineal',ideal:'180°',g:G.linear('F',1.977,3),
+ modes:[['ν1','Σg⁺',515,1,null,'estiramiento simétrico (Raman)'],['ν2','Πu',213,2,.2,'flexión'],['ν3','Σu⁺',555,1,1,'estiramiento asimétrico Xe–F']],
+ note:'Tres pares libres en el ecuador se reparten a 120° y dejan los F exactamente opuestos.'},
+{id:'XeF4',f:'XeF₄',n:'Tetrafluoruro de xenón',c:'Xe',axe:'AX₄E₂',eg:'Octaédrica',mg:'Cuadrada plana',ideal:'90°',g:G.sqpl('F',1.953),
+ modes:[['ν1','A1g',543,1,null,'estiramiento simétrico (Raman)'],['ν2','B1g',235,1,null,'flexión en el plano (Raman)'],['ν3','A2u',291,1,.3,'flexión fuera del plano'],['ν4','B2g',221,1,null,'estiramiento (Raman)'],['ν5','B2u',221,1,null,'flexión (silencioso, estimado)'],['ν6','Eu',586,2,1,'estiramiento asimétrico Xe–F'],['ν7','Eu',123,2,.1,'flexión en el plano']],
+ note:'Los dos pares libres se colocan opuestos (trans), uno arriba y otro abajo del plano.'},
+{id:'IF5',f:'IF₅',n:'Pentafluoruro de yodo',c:'I',axe:'AX₅E',eg:'Octaédrica',mg:'Pirámide cuadrada',ideal:'< 90°',g:G.sqpyr('F',1.844,1.869,81.9),
+ modes:[['ν1','A1',698,1,.5,'estiramiento I–F axial'],['ν2','A1',593,1,.3,'estiramiento sim. basal'],['ν3','A1',315,1,.1,'flexión'],['ν4','B1',575,1,null,'estiramiento basal (Raman)'],['ν5','B1',257,1,null,'flexión (Raman)'],['ν6','B2',375,1,null,'flexión (Raman)'],['ν7','E',640,2,1,'estiramiento asim. basal'],['ν8','E',374,2,.2,'flexión'],['ν9','E',189,2,.05,'flexión']],
+ note:'El par libre empuja los F basales hacia el F axial: 81.9° en lugar de 90°.'},
+{id:'SF6',f:'SF₆',n:'Hexafluoruro de azufre',c:'S',axe:'AX₆',eg:'Octaédrica',mg:'Octaédrica',ideal:'90°',g:G.oct('F',1.561),
+ modes:[['ν1','A1g',775,1,null,'estiramiento simétrico (Raman)'],['ν2','Eg',643,2,null,'estiramiento (Raman)'],['ν3','T1u',948,3,1,'estiramiento asimétrico S–F'],['ν4','T1u',615,3,.3,'flexión F–S–F'],['ν5','T2g',525,3,null,'flexión (Raman)'],['ν6','T2u',347,3,null,'flexión (silencioso)']],
+ note:'Con centro de inversión rige la exclusión mutua: lo que es activo en IR no lo es en Raman.'}
+];
+
+// ejemplos de prueba del modo libre: átomos [el,x,y] (50 px ≈ un enlace) y enlaces [i,j,orden]
+const zz=n=>Array.from({length:n},(_,i)=>[i*43,i%2?-25:0]);
+const hex=[30,90,150,210,270,330].map(a=>[50*Math.cos(a*D),50*Math.sin(a*D)]);
+const ch=(els,extra=[],bonds=null)=>{const p=zz(els.length);return{a:[...els.map((e,i)=>[e,...p[i]]),...extra],b:bonds||els.slice(1).map((_,i)=>[i,i+1,1])}};
+const PRE=[
+ {n:'Etanol',...ch(['C','C','O'])},
+ {n:'Dimetil éter',...ch(['C','O','C'])},
+ {n:'Propanal',...ch(['C','C','C','O'],[],[[0,1,1],[1,2,1],[2,3,2]])},
+ {n:'Acetona',a:[['C',0,0],['C',43,-25],['C',86,0],['O',43,-75]],b:[[0,1,1],[1,2,1],[1,3,2]]},
+ {n:'Ácido acético',a:[['C',0,0],['C',43,-25],['O',43,-75],['O',86,0]],b:[[0,1,1],[1,2,2],[1,3,1]]},
+ {n:'Acetato de metilo',a:[['C',0,0],['C',43,-25],['O',43,-75],['O',86,0],['C',129,-25]],b:[[0,1,1],[1,2,2],[1,3,1],[3,4,1]]},
+ {n:'Etilamina',...ch(['C','C','N'])},
+ {n:'Acetamida',a:[['C',0,0],['C',43,-25],['O',43,-75],['N',86,0]],b:[[0,1,1],[1,2,2],[1,3,1]]},
+ {n:'Acetonitrilo',a:[['C',0,0],['C',50,0],['N',100,0]],b:[[0,1,1],[1,2,3]]},
+ {n:'Propeno',...ch(['C','C','C'],[],[[0,1,2],[1,2,1]])},
+ {n:'Propino',a:[['C',0,0],['C',50,0],['C',100,0]],b:[[0,1,3],[1,2,1]]},
+ {n:'cis‑But‑2‑eno',a:[['C',0,0],['C',43,-25],['C',86,0],['C',86,50]],b:[[0,1,1],[1,2,2],[2,3,1]]},
+ {n:'trans‑But‑2‑eno',...ch(['C','C','C','C'],[],[[0,1,1],[1,2,2],[2,3,1]])},
+ {n:'Butano',...ch(['C','C','C','C'])},
+ {n:'Isobutano',a:[['C',0,0],['C',43,-25],['C',86,0],['C',43,-75]],b:[[0,1,1],[1,2,1],[1,3,1]]},
+ {n:'Benceno',a:hex.map(p=>['C',...p]),b:[[0,1,2],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,0,1]]},
+ {n:'Fenol',a:[...hex.map(p=>['C',...p]),['O',100*Math.cos(30*D),100*Math.sin(30*D)]],b:[[0,1,2],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,0,1],[0,6,1]]},
+ {n:'1‑Cloropropano',...ch(['C','C','C','Cl'])}
+];
+
+// ---------- estado general ----------
+let mode='ex',M=MOLS[0],model=null,R=[[1,0,0],[0,1,0],[0,0,1]],zoom=1,auto=true,showLen=true,showLp=true,selAng=null,selRow=null,angGroups=[];
+let spec={bands:[],inactive:[],sel:null},updAR=()=>{};
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const mul=(A,B)=>A.map(r=>B[0].map((_,j)=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const rot=(ax,a)=>{const c=Math.cos(a),s=Math.sin(a);return ax=='x'?[[1,0,0],[0,c,-s],[0,s,c]]:[[c,0,s],[0,1,0],[-s,0,c]]};
+const ap=v=>R.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const resetView=()=>{R=mode=='ex'?mul(rot('x',-1.1),rot('y',.5)):mul(rot('x',-.35),rot('y',.3));zoom=1};
+resetView();
+
+// ======================= MODO EJEMPLOS =======================
+$('#chips').innerHTML=MOLS.map((m,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${m.f}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;M=MOLS[+b.dataset.i];for(const x of $('#chips').children)x.setAttribute('aria-pressed',x===b);showEx()});
+
+function vsModel(m){
+ const atoms=[{el:m.c,p:[0,0,0]},...m.g.lig.map(l=>({el:l.el,p:l.v.map(x=>x*l.r),t:l.t}))];
+ return{atoms,bonds:m.g.lig.map((l,i)=>({a:0,b:i+1,o:1})),lp:m.g.lp.map(v=>({c:0,v})),lpLen:1.35};
+}
+function showEx(){
+ mode='ex';selAng=null;selRow=null;model=vsModel(M);
+ const lig=M.g.lig,lab=l=>l.el+(l.t?`(${l.t})`:'');
+ const bonds={};lig.forEach(l=>{const k=lab(l)+'|'+l.r;bonds[k]=bonds[k]||{l,n:0};bonds[k].n++});
+ const g={};
+ for(let i=0;i<lig.length;i++)for(let j=i+1;j<lig.length;j++){
+  const a=angOf(lig[i].v,lig[j].v),ts=[lab(lig[i]),lab(lig[j])].sort(),k=ts.join('|')+'|'+a.toFixed(1);
+  g[k]=g[k]||{name:`${ts[0]}–${M.c}–${ts[1]}`,a,tr:[]};g[k].tr.push([0,i+1,j+1]);
+ }
+ angGroups=Object.values(g).sort((x,y)=>x.a-y.a);
+ const mainA=[...new Set(angGroups.filter(x=>x.a<179.5).map(x=>x.a.toFixed(1)+'°'))];
+ $('#info').innerHTML=`<h2>${M.f}</h2><div class="nm">${M.n} · átomo central: ${M.c}</div>
+ <div class="facts"><div><b>Notación TRPECV</b><span>${M.axe}</span></div><div><b>Dominios electrónicos</b><span>${lig.length+M.g.lp.length} (${M.g.lp.length} libres)</span></div>
+ <div><b>Geometría electrónica</b><span>${M.eg}</span></div><div><b>Geometría molecular</b><span>${M.mg}</span></div></div>
+ <div class="cmp"><span>TRPECV predice <b>${M.ideal}</b></span><span>→ real</span><strong>${mainA.length?mainA.join(' / '):'180.0°'}</strong></div>
+ <h3>Longitudes de enlace</h3><table><tbody>${Object.values(bonds).map(b=>`<tr><td>${M.c}–${lab(b.l)}</td><td>${b.l.r.toFixed(3)} Å</td><td>×${b.n}</td></tr>`).join('')}</tbody></table>
+ ${angTable()}<p class="note">${M.note}</p>`;
+ const N=lig.length+1,lin=M.mg=='Lineal',tot=3*N-(lin?5:6),sum=M.modes.reduce((s,m)=>s+m[3],0),act=M.modes.filter(m=>m[4]!=null).reduce((s,m)=>s+m[3],0);
+ $('#mtT').textContent='Modos normales';
+ $('#cnt').textContent=`${N} átomos, ${lin?'lineal':'no lineal'}: 3N−${lin?5:6} = ${tot} modos (contando degenerados: ${sum} ${sum==tot?'✓':'✗'}). Activos en IR: ${act}; inactivos: ${tot-act}.`;
+ $('#mt thead').innerHTML='<tr><th>Modo</th><th>Simetría</th><th>ν (cm⁻¹)</th><th>Degeneración</th><th>IR</th><th>Qué se mueve</th></tr>';
+ const rows=M.modes.map(m=>({nu:m[2],h:`<td><b>${m[0]}</b></td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td><span class="tag ${m[4]!=null?'on':'off'}">${m[4]!=null?'activo':'inactivo'}</span></td><td>${m[5]}</td>`}));
+ setRows(rows);
+ spec={bands:M.modes.filter(m=>m[4]!=null).map(m=>({nu:m[2],I:m[4],w:12,lab:`${m[0]} ${m[2]}`})),inactive:M.modes.filter(m=>m[4]==null).map(m=>({nu:m[2],lab:m[0]})),sel:null};
+ const strong=M.modes.filter(m=>m[4]!=null).sort((a,b)=>b[4]-a[4])[0];
+ $('#irT').textContent=`Espectro IR simulado de ${M.f}`;
+ $('#irP').textContent=`La banda más intensa es ${strong[0]} a ${strong[2]} cm⁻¹ (${strong[5]}). Una vibración absorbe en IR solo si cambia el momento dipolar.`;
+ $('#irN').textContent='Escala comprimida por encima de 2000 cm⁻¹. Líneas punteadas: modos inactivos en IR (solo Raman o silenciosos). Zona sombreada: IR lejano (< 400 cm⁻¹).';
+ drawSpec();
+ updAR();
+}
+function angTable(){return `<h3>Ángulos (toque una fila para verlo)</h3><table class="ang"><tbody>${angGroups.map((x,i)=>`<tr data-i="${i}"><td>${x.name}</td><td>${x.a.toFixed(1)}°</td><td>×${x.tr.length}</td></tr>`).join('')}</tbody></table>`}
+$('#info').addEventListener('click',e=>{
+ const tr=e.target.closest('.ang tr');
+ if(tr){const i=+tr.dataset.i;selAng=selAng===i?null:i;for(const r of document.querySelectorAll('.ang tr'))r.classList.toggle('sel',+r.dataset.i===selAng);return}
+ const b=e.target.closest('button[data-sv]');if(!b)return;const k=b.dataset.sv,i=+b.dataset.i;
+ if(k=='save'){SV.push({name:curName||guessName(),formula:AN.formula,groups:AN.groups.filter(g=>!g.base).map(g=>g.name),S:JSON.parse(JSON.stringify(S))});storeSV();showFree()}
+ if(k=='load'){push();S=JSON.parse(JSON.stringify(SV[i].S));nid=Math.max(0,...S.atoms.map(a=>a.id))+1;curName=SV[i].name;fitEd();changed(true)}
+ if(k=='del'){SV.splice(i,1);storeSV();showFree()}
+});
+let rowsNu=[];
+function setRows(rows){rowsNu=rows.map(r=>r.nu);$('#mt tbody').innerHTML=rows.map((r,i)=>`<tr data-i="${i}">${r.h}</tr>`).join('')}
+$('#mt').addEventListener('click',e=>{const tr=e.target.closest('tbody tr');if(!tr)return;const i=+tr.dataset.i;selRow=selRow===i?null:i;for(const r of $('#mt tbody').rows)r.classList.toggle('sel',+r.dataset.i===selRow);spec.sel=selRow==null?null:rowsNu[selRow];drawSpec()});
+
+// ======================= ESPECTRO =======================
+const svg=$('#spec');
+const xf=nu=>nu>=2000?(4000-nu)/2000*.35:.35+(2000-nu)/1900*.65;
+function drawSpec(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const ml=46,mr=12,mt=14,mb=36,pw=W-ml-mr,ph=H-mt-mb,X=nu=>ml+xf(nu)*pw,Y=t=>mt+(1-t/100)*ph;
+ const st=getComputedStyle(document.documentElement),ink=st.getPropertyValue('--ink'),mute=st.getPropertyValue('--mute'),line=st.getPropertyValue('--line');
+ const bs=spec.bands,Ab=nu=>bs.reduce((s,b)=>s+b.I/(1+((nu-b.nu)/b.w)**2),0);
+ let mx=0;for(let nu=4000;nu>=100;nu-=2)mx=Math.max(mx,Ab(nu));const sc=mx>0?1.2/mx:0,T=nu=>100*Math.pow(10,-Ab(nu)*sc);
+ let p='';for(let nu=4000;nu>=100;nu-=2)p+=(p?'L':'M')+X(nu).toFixed(1)+' '+Y(T(nu)).toFixed(1);
+ let s=`<rect x="${X(400)}" y="${mt}" width="${X(100)-X(400)}" height="${ph}" fill="${line}" opacity=".6"/><text x="${(X(400)+X(100))/2}" y="${mt+14}" font-size="12" fill="${mute}" text-anchor="middle">IR lejano</text>`;
+ [4000,3500,3000,2500,2000,1500,1000,500,100].forEach(n=>{s+=`<line x1="${X(n)}" x2="${X(n)}" y1="${mt}" y2="${mt+ph}" stroke="${line}"/><text x="${X(n)}" y="${H-mb+16}" font-size="12" fill="${mute}" text-anchor="middle">${n}</text>`});
+ [0,50,100].forEach(t=>{s+=`<text x="${ml-6}" y="${Y(t)+4}" font-size="12" fill="${mute}" text-anchor="end">${t}</text>`});
+ s+=`<text x="${ml+pw/2}" y="${H-4}" font-size="13" fill="${mute}" text-anchor="middle">Número de onda (cm⁻¹)</text><text transform="translate(12 ${mt+ph/2}) rotate(-90)" font-size="13" fill="${mute}" text-anchor="middle">%T</text>`;
+ if(spec.sel!=null)s+=`<line x1="${X(spec.sel)}" x2="${X(spec.sel)}" y1="${mt}" y2="${mt+ph}" stroke="#00a86b" stroke-width="4" opacity=".75"/>`;
+ s+=`<path d="${p}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+ spec.inactive.forEach(m=>{s+=`<line x1="${X(m.nu)}" x2="${X(m.nu)}" y1="${mt+ph}" y2="${mt+ph-22}" stroke="${mute}" stroke-dasharray="3 3" stroke-width="1.5"/><text x="${X(m.nu)}" y="${mt+ph-26}" font-size="11" fill="${mute}" text-anchor="middle">${m.lab}</text>`});
+ const lbl=bs.filter(b=>b.lab).map(b=>({x:X(b.nu),y:Y(T(b.nu)),t:b.lab,w:b.lab.length*6.4+6})).sort((a,b)=>a.x-b.x);
+ const lanes=[];lbl.forEach(l=>{let k=0;while(lanes[k]!=null&&l.x-l.w/2<lanes[k])k++;if(k>4)return;lanes[k]=l.x+l.w/2;const ty=Math.min(l.y+16,mt+ph-6-56)+k*14;s+=`<text x="${Math.max(ml+l.w/2,Math.min(W-mr-l.w/2,l.x))}" y="${ty}" font-size="12" font-weight="600" fill="${ink}" text-anchor="middle">${l.t}</text>`});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+const ro=new ResizeObserver(drawSpec);ro.observe(svg);
+
+// ======================= MODO LIBRE: EDITOR =======================
+const ed=$('#ed'),VAL={H:1,C:4,N:3,O:2,S:2,F:1,Cl:1,Br:1,I:1},VE={H:1,C:4,N:5,O:6,S:6,F:7,Cl:7,Br:7,I:7},HAL=['F','Cl','Br','I'];
+let S={atoms:[],bonds:[]},nid=1,tool='C',bo=1,undo=[],drag=null,AN=null,curName='',SV=[];
+try{SV=JSON.parse(localStorage.getItem('ml-sv'))||[]}catch(e){SV=[]}
+const storeSV=()=>{try{localStorage.setItem('ml-sv',JSON.stringify(SV))}catch(e){}};
+const push=()=>{undo.push(JSON.stringify({S,curName}));if(undo.length>80)undo.shift()};
+const edPt=e=>{const r=ed.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const byId=id=>S.atoms.find(a=>a.id==id);
+const atomAt=p=>{let best=null,bd=18;for(const a of S.atoms){const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;best=a}}return best};
+const bondAt=p=>S.bonds.find(b=>{const A=byId(b.a),B=byId(b.b),dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-A.x)*dx+(p.y-A.y)*dy)/l2));return Math.hypot(A.x+t*dx-p.x,A.y+t*dy-p.y)<9});
+const addAtom=(el,x,y)=>{const a={id:nid++,el,x,y};S.atoms.push(a);return a};
+function link(a,b,o){const e=S.bonds.find(x=>(x.a==a.id&&x.b==b.id)||(x.a==b.id&&x.b==a.id));if(e)e.o=e.o==o?e.o%3+1:o;else S.bonds.push({a:a.id,b:b.id,o})}
+function extend(a){
+ const W=ed.clientWidth,H=ed.clientHeight,nbs=S.bonds.filter(b=>b.a==a.id||b.b==a.id).map(b=>byId(b.a==a.id?b.b:b.a)),dirs=nbs.map(n=>Math.atan2(n.y-a.y,n.x-a.x));
+ let cands=Array.from({length:12},(_,k)=>k*Math.PI/6);
+ if(nbs.length==1)cands=[dirs[0]+2*Math.PI/3,dirs[0]-2*Math.PI/3];
+ if(!nbs.length)cands=[-Math.PI/6,Math.PI/6,5*Math.PI/6,-5*Math.PI/6];
+ const score=t=>{const x=a.x+50*Math.cos(t),y=a.y+50*Math.sin(t);let m=60;for(const o of S.atoms)if(o!==a)m=Math.min(m,Math.hypot(o.x-x,o.y-y));let am=Math.PI;for(const d of dirs)am=Math.min(am,Math.abs(((t-d)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI));return m+am*30-((x<20||x>W-20||y<20||y>H-20)?200:0)};
+ const t=cands.reduce((b,c)=>score(c)>score(b)?c:b);
+ link(a,addAtom(tool,a.x+50*Math.cos(t),a.y+50*Math.sin(t)),bo);
+}
+ed.addEventListener('pointerdown',e=>{
+ const p=edPt(e),a=atomAt(p);
+ if(tool=='del'){const b=a?null:bondAt(p);if(a){push();S.bonds=S.bonds.filter(b=>b.a!=a.id&&b.b!=a.id);S.atoms=S.atoms.filter(x=>x!==a);changed()}else if(b){push();S.bonds=S.bonds.filter(x=>x!==b);changed()}return}
+ if(a){ed.setPointerCapture(e.pointerId);drag={a,p0:p,p,moved:false,mv:tool=='move'};if(drag.mv)push();return}
+ if(tool=='move')return;
+ const b=bondAt(p);if(b){push();b.o=b.o%3+1;changed();return}
+ push();addAtom(tool,p.x,p.y);changed();
+});
+ed.addEventListener('pointermove',e=>{if(!drag)return;const p=edPt(e);drag.p=p;if(Math.hypot(p.x-drag.p0.x,p.y-drag.p0.y)>6)drag.moved=true;if(drag.mv&&drag.moved){drag.a.x=p.x;drag.a.y=p.y}drawEd()});
+ed.addEventListener('pointerup',e=>{
+ if(!drag)return;const d=drag;drag=null;const p=edPt(e);
+ if(d.mv){if(d.moved)changed();else{undo.pop();drawEd()}return}
+ push();
+ if(!d.moved){if(d.a.el==tool)extend(d.a);else d.a.el=tool;changed();return}
+ const t=atomAt(p);
+ if(t&&t!==d.a)link(d.a,t,bo);else{const g=Math.atan2(p.y-d.a.y,p.x-d.a.x);link(d.a,addAtom(tool,d.a.x+50*Math.cos(g),d.a.y+50*Math.sin(g)),bo)}
+ changed();
+});
+ed.addEventListener('pointercancel',()=>{drag=null;drawEd()});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){tool=b.dataset.t;for(const x of $('#tools').querySelectorAll('[data-t]'))x.setAttribute('aria-pressed',x===b)}
+ if(b.dataset.b){bo=+b.dataset.b;for(const x of $('#tools').querySelectorAll('[data-b]'))x.setAttribute('aria-pressed',x===b)}});
+$('#bUndo').addEventListener('click',()=>{const u=undo.pop();if(!u)return;const o=JSON.parse(u);S=o.S;curName=o.curName;nid=Math.max(0,...S.atoms.map(a=>a.id))+1;changed(true)});
+$('#bClear').addEventListener('click',()=>{push();S={atoms:[],bonds:[]};curName='';changed()});
+$('#pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');
+$('#pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;push();loadPre(PRE[+b.dataset.i]);changed(true)});
+function loadPre(p){S={atoms:[],bonds:[]};nid=1;const ids=p.a.map(([el,x,y])=>addAtom(el,x,y).id);p.b.forEach(([i,j,o])=>S.bonds.push({a:ids[i],b:ids[j],o}));curName=p.n;fitEd()}
+function fitEd(){if(!S.atoms.length)return;const W=ed.clientWidth||600,H=ed.clientHeight||360,xs=S.atoms.map(a=>a.x),ys=S.atoms.map(a=>a.y),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;S.atoms.forEach(a=>{a.x+=W/2-cx;a.y+=H/2-cy})}
+
+function drawEd(){
+ const st=getComputedStyle(document.documentElement),ink=st.getPropertyValue('--ink'),bg=st.getPropertyValue('--panel'),bad=st.getPropertyValue('--bad');
+ let s='';
+ for(const b of S.bonds){const A=byId(b.a),B=byId(b.b);if(!A||!B)continue;const dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,nx=-dy/l*4,ny=dx/l*4,ar=AN&&AN.aromB.has(b.a+'-'+b.b);
+  (b.o==1?[0]:b.o==2?[-1,1]:[-1.6,0,1.6]).forEach(o=>s+=`<line x1="${A.x+nx*o}" y1="${A.y+ny*o}" x2="${B.x+nx*o}" y2="${B.y+ny*o}" stroke="${ar?'#00a86b':ink}" stroke-width="2.4" stroke-linecap="round"/>`)}
+ if(drag&&!drag.mv&&drag.moved)s+=`<line x1="${drag.a.x}" y1="${drag.a.y}" x2="${drag.p.x}" y2="${drag.p.y}" stroke="#00a86b" stroke-width="3" stroke-dasharray="6 4"/>`;
+ for(const a of S.atoms){const inf=AN&&AN.byId[a.id],h=inf?inf.hImp:0,t=a.el+(h?'H'+(h>1?sb(h):''):''),col=EL[a.el].t||ink,err=inf&&inf.err;
+  s+=`<circle cx="${a.x}" cy="${a.y}" r="${Math.max(13,t.length*5.2)}" fill="${bg}" ${err?`stroke="${bad}" stroke-width="3"`:''}/><text x="${a.x}" y="${a.y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="${col}">${t}</text>`}
+ if(!S.atoms.length)s+=`<text x="50%" y="50%" text-anchor="middle" fill="${st.getPropertyValue('--mute')}" font-size="16">Toque aquí para colocar el primer carbono</text>`;
+ ed.innerHTML=s;
+}
+
+// ---------- análisis químico ----------
+function analyze(){
+ const A=S.atoms,ix=new Map(A.map((a,i)=>[a.id,i])),nb=A.map(()=>[]);
+ S.bonds.forEach(b=>{const i=ix.get(b.a),j=ix.get(b.b);if(i==null||j==null)return;nb[i].push({j,o:b.o});nb[j].push({j:i,o:b.o})});
+ const info=A.map((a,i)=>{const sum=nb[i].reduce((s,e)=>s+e.o,0),hImp=Math.max(0,VAL[a.el]-sum),hEx=nb[i].filter(e=>A[e.j].el=='H').length,pi=nb[i].reduce((s,e)=>s+e.o-1,0),tri=nb[i].some(e=>e.o==3);
+  return{i,el:a.el,hImp,H:hImp+hEx,err:sum>VAL[a.el],hyb:(tri||pi>=2)?'sp':pi==1?'sp²':'sp³',X:nb[i].length+hImp,E:Math.max(0,Math.round((VE[a.el]-sum-hImp)/2)),heavy:nb[i].filter(e=>A[e.j].el!='H'),arom:false}});
+ // anillos de 6 aromáticos (Kekulé)
+ const rings=new Map(),aromB=new Set(),arRings=[];
+ const dfs=(st,cur,path)=>{if(path.length==6){if(nb[cur].some(e=>e.j==st))rings.set([...path].sort((a,b)=>a-b).join(','),[...path]);return}for(const e of nb[cur]){if(e.j<=st||path.includes(e.j))continue;dfs(st,e.j,[...path,e.j])}};
+ if(A.length<60)for(let i=0;i<A.length;i++)dfs(i,i,[i]);
+ for(const r of rings.values()){const bb=r.map((x,k)=>nb[x].find(e=>e.j==r[(k+1)%6]));if(r.every(x=>['C','N'].includes(A[x].el))&&bb.filter(e=>e.o==2).length==3&&bb.every((e,k)=>e.o!=bb[(k+1)%6].o)){arRings.push(r);r.forEach((x,k)=>{info[x].arom=true;const y=r[(k+1)%6];aromB.add(A[x].id+'-'+A[y].id);aromB.add(A[y].id+'-'+A[x].id)})}}
+ // fórmula (Hill)
+ const cnt={};A.forEach((a,i)=>{cnt[a.el]=(cnt[a.el]||0)+1;if(info[i].hImp)cnt.H=(cnt.H||0)+info[i].hImp});
+ const order=cnt.C?['C','H',...Object.keys(cnt).filter(k=>k!='C'&&k!='H').sort()]:Object.keys(cnt).sort();
+ const formula=order.filter(k=>cnt[k]).map(k=>k+(cnt[k]>1?sb(cnt[k]):'')).join('');
+ const nAt=Object.values(cnt).reduce((a,b)=>a+b,0);
+ // grupos funcionales → bandas [ν, I, ancho, etiqueta, rango]
+ const groups=[],used=new Set(),Bd=(nu,I,w,lab='',range='')=>({nu,I,w,lab,range});
+ const add=(name,bands,base=false)=>{const g=groups.find(x=>x.name==name);if(g)g.n++;else groups.push({name,n:1,bands,base})};
+ info.forEach(c=>{if(c.el!='C')return;const dO=c.heavy.find(e=>A[e.j].el=='O'&&e.o==2);if(!dO)return;used.add(dO.j);
+  const oth=c.heavy.filter(e=>e!==dO),oS=oth.find(e=>A[e.j].el=='O'&&e.o==1),nS=oth.find(e=>A[e.j].el=='N'&&e.o==1),xS=oth.find(e=>HAL.includes(A[e.j].el));
+  if(oS){used.add(oS.j);if(info[oS.j].H>0)add('Ácido carboxílico',[Bd(3000,.75,300,'O–H ácido','2500–3300, muy ancha'),Bd(1710,1,15,'C=O ácido','1700–1725'),Bd(1290,.6,20,'C–O','1210–1320'),Bd(930,.3,40,'','≈930 ancha')]);
+   else add('Éster',[Bd(1740,1,14,'C=O éster','1735–1750'),Bd(1240,.8,22,'C–O–C','1000–1300'),Bd(1050,.5,20,'')])}
+  else if(nS){used.add(nS.j);const h=info[nS.j].H;
+   if(h>=2)add('Amida primaria',[Bd(1660,1,18,'C=O amida I','1630–1690'),Bd(3350,.5,40,'N–H (2 bandas)','3350 y 3180'),Bd(3180,.5,40,''),Bd(1620,.5,15,'amida II','1590–1650')]);
+   else if(h==1)add('Amida secundaria',[Bd(1660,1,18,'C=O amida I','1630–1690'),Bd(3300,.5,40,'N–H','≈3300'),Bd(1550,.6,15,'amida II','1510–1570')]);
+   else add('Amida terciaria',[Bd(1650,1,18,'C=O amida','1630–1670')])}
+  else if(xS)add('Haluro de acilo',[Bd(1800,1,14,'C=O haluro de acilo','1785–1815')]);
+  else if(c.H>=1)add('Aldehído',[Bd(1725,1,14,'C=O aldehído','1720–1740'),Bd(2820,.3,12,'C–H ald.','2820 y 2720'),Bd(2720,.3,12,'')]);
+  else{const conj=oth.some(e=>info[e.j].arom||info[e.j].hyb=='sp²');add(conj?'Cetona conjugada':'Cetona',[Bd(conj?1690:1715,1,14,'C=O cetona',conj?'1680–1700':'1705–1725')])}});
+ S.bonds.forEach(b=>{const i=ix.get(b.a),j=ix.get(b.b);if(i==null||j==null)return;const ea=A[i].el,eb=A[j].el;
+  if(ea=='C'&&eb=='C'&&b.o==2&&!(info[i].arom&&info[j].arom)){
+   const si=info[i].heavy.filter(e=>e.j!=j),sj=info[j].heavy.filter(e=>e.j!=i);
+   if(info[i].H==2||info[j].H==2){const mono=si.length+sj.length<=1;add(mono?'Alqueno terminal (vinilo)':'Alqueno 1,1‑disustituido',[Bd(3080,.25,15,'=C–H','3000–3100'),Bd(1645,.35,12,'C=C','1620–1680'),...(mono?[Bd(990,.45,10,''),Bd(910,.6,10,'=CH₂ fuera de plano','910 y 990')]:[Bd(890,.6,10,'=CH₂ fuera de plano','≈890')])])}
+   else if(si.length==1&&sj.length==1){const P=k=>A[k],v=[P(j).x-P(i).x,P(j).y-P(i).y],cr=k=>v[0]*(P(k).y-P(i).y)-v[1]*(P(k).x-P(i).x),cis=cr(si[0].j)*cr(sj[0].j)>0;
+    if(cis)add('Alqueno cis',[Bd(3020,.2,15,'=C–H','3000–3100'),Bd(1655,.25,12,'C=C','1650–1660'),Bd(690,.6,15,'=C–H cis','675–730')]);
+    else add('Alqueno trans',[Bd(3020,.2,15,'=C–H','3000–3100'),Bd(1670,.03,12,'','C=C casi invisible (simetría)'),Bd(965,.75,10,'=C–H trans','960–975')])}
+   else add('Alqueno tri/tetrasustituido',[Bd(1670,.08,12,'C=C débil','1660–1680'),Bd(820,.35,12,'','800–840')])}
+  if(ea=='C'&&eb=='C'&&b.o==3){if(info[i].H||info[j].H)add('Alquino terminal',[Bd(3300,.75,10,'≡C–H','≈3300, aguda'),Bd(2120,.3,10,'C≡C','2100–2140'),Bd(640,.5,15,'','610–700')]);else add('Alquino interno',[Bd(2230,.04,10,'C≡C (débil)','2190–2260')])}
+  if([ea,eb].sort().join()=='C,N'){if(b.o==3)add('Nitrilo',[Bd(2250,.55,10,'C≡N','2210–2260')]);if(b.o==2)add('Imina',[Bd(1660,.45,14,'C=N','1640–1690')])}});
+ arRings.forEach(()=>add('Anillo aromático',[Bd(3030,.2,15,'C–H arom.','3000–3100'),Bd(1600,.35,8,'C=C anillo','1600 y 1500'),Bd(1500,.45,8,''),Bd(750,.6,12,'C–H fuera de plano','690–900'),Bd(700,.5,12,'')]));
+ info.forEach(x=>{
+  if(x.el=='O'&&!used.has(x.i)){const hv=x.heavy;
+   if(x.H>=1&&hv.length==1&&A[hv[0].j].el=='C'&&hv[0].o==1){if(info[hv[0].j].arom)add('Fenol',[Bd(3350,1,110,'O–H (puente H)','3200–3550, ancha'),Bd(1230,.7,20,'C–O','1180–1260')]);else add('Alcohol',[Bd(3350,1,110,'O–H (puente H)','3200–3550, ancha'),Bd(1050,.8,20,'C–O','1000–1260')])}
+   else if(x.H==0&&hv.length==2&&hv.every(e=>A[e.j].el=='C')){const ar=hv.some(e=>info[e.j].arom);add(ar?'Éter arílico':'Éter',[Bd(ar?1250:1120,.9,22,'C–O–C',ar?'1200–1275':'1085–1150')])}
+   else if(x.H==2&&!hv.length)add('Agua',[Bd(3400,1,120,'O–H','ancha'),Bd(1640,.4,20,'H–O–H')])}
+  if(x.el=='N'&&!used.has(x.i)&&x.heavy.every(e=>e.o==1)&&x.heavy.length){
+   if(x.H>=2)add('Amina primaria',[Bd(3380,.3,35,'N–H (2 picos)','3300–3500'),Bd(3300,.3,35,''),Bd(1610,.35,15,'N–H flex.','1580–1650'),Bd(1090,.3,15,'C–N','1020–1250')]);
+   else if(x.H==1)add('Amina secundaria',[Bd(3320,.2,35,'N–H (1 pico)','3310–3350'),Bd(1130,.3,15,'C–N','1020–1250')]);
+   else add('Amina terciaria',[Bd(1150,.3,15,'C–N (sin N–H)','1020–1250')])}
+  if(x.el=='S'&&x.H>=1&&x.heavy.length)add('Tiol',[Bd(2570,.2,12,'S–H','2550–2600, débil')]);
+  if(HAL.includes(x.el)&&x.heavy.some(e=>A[e.j].el=='C')){const t={F:[1100,'1000–1400'],Cl:[740,'600–800'],Br:[600,'500–690'],I:[520,'≈500']}[x.el];add('Halogenuro (C–'+x.el+')',[Bd(t[0],.7,22,'C–'+x.el,t[1])])}});
+ const sp3H=info.filter(x=>x.el=='C'&&x.hyb=='sp³'&&x.H>0),nCH3=sp3H.filter(x=>x.H==3).length;
+ if(sp3H.length){const f=Math.min(1,.3+.12*sp3H.length);add('Cadena alifática (C–H sp³)',[Bd(2960,.5*f,22,'C–H sp³','2850–2960'),Bd(2875,.35*f,18,''),Bd(1460,.25*f,14,'CH₂/CH₃ flex.','1450–1470'),...(nCH3?[Bd(1375,.18*f,8,'','CH₃ ≈1375')]:[])],true)}
+ const bands=[];groups.forEach(g=>g.bands.forEach(b=>bands.push({...b,I:b.I*Math.pow(g.n,.6)})));
+ const byId={};info.forEach((x,i)=>byId[A[i].id]=x);
+ return{ix,nb,info,byId,aromB,formula,nAt,groups,bands,err:info.some(x=>x.err)};
+}
+
+// ---------- geometría 3D (TRPECV + relajación) ----------
+const RB={'C-C':[1.54,1.34,1.20],'C-H':[1.09],'C-O':[1.43,1.21],'C-N':[1.47,1.28,1.16],'C-S':[1.82,1.60],'C-F':[1.35],'C-Cl':[1.77],'Br-C':[1.94],'C-I':[2.14],'H-O':[.96],'H-N':[1.01],'H-S':[1.34],'N-N':[1.45,1.25,1.10],'N-O':[1.40,1.21],'O-O':[1.48],'S-S':[2.05],'O-S':[1.58,1.43]};
+const rb=(a,b,o)=>{if(o==1.5)return a=='C'&&b=='C'?1.39:1.37;const t=RB[[a,b].sort().join('-')];if(t)return t[Math.min(o,t.length)-1];return EL[a].r+EL[b].r-.1*(o-1)};
+function embed(an){
+ const A=S.atoms,P=A.map(a=>({el:a.el,p:[a.x*.03,-a.y*.03,(Math.random()-.5)*.3]})),E=[];
+ S.bonds.forEach(b=>{const i=an.ix.get(b.a),j=an.ix.get(b.b);if(i==null||j==null)return;E.push({a:i,b:j,o:an.aromB.has(b.a+'-'+b.b)?1.5:b.o})});
+ an.info.forEach((x,i)=>{const pi=P[i].p;let d=[0,0,0];an.nb[i].forEach(e=>{d=d.map((z,k)=>z+nz(sub(pi,P[e.j].p))[k])});
+  for(let k=0;k<x.hImp;k++){const dir=nz(d.map((z,kk)=>z+(Math.random()-.5)*1.6+(kk==2?(k%2?.9:-.9):0)));P.push({el:'H',p:pi.map((z,kk)=>z+dir[kk]*1.1)});E.push({a:i,b:P.length-1,o:1})}});
+ const N=P.length,nb2=P.map(()=>[]),rmap=new Map(),key=(i,j)=>i<j?i*N+j:j*N+i,near=new Set(),C=[];
+ E.forEach(e=>{e.r=rb(P[e.a].el,P[e.b].el,e.o);nb2[e.a].push(e.b);nb2[e.b].push(e.a);rmap.set(key(e.a,e.b),e.r);near.add(key(e.a,e.b));C.push([e.a,e.b,e.r,1])});
+ const ideal=c=>{if(c>=A.length)return 109.5;const os=E.filter(e=>e.a==c||e.b==c).map(e=>e.o),pi=os.reduce((s,o)=>s+o-1,0);if(os.includes(3)||pi>=2)return 180;if(pi>=.99)return 120;return 109.5-2.5*an.info[c].E};
+ P.forEach((_,c)=>{const ns=nb2[c];if(ns.length<2)return;const th=ideal(c)*D;
+  for(let x=0;x<ns.length;x++)for(let y=x+1;y<ns.length;y++){const i=ns[x],j=ns[y],ri=rmap.get(key(c,i)),rj=rmap.get(key(c,j));C.push([i,j,Math.sqrt(ri*ri+rj*rj-2*ri*rj*Math.cos(th)),.6]);near.add(key(i,j))}});
+ // cis/trans según el dibujo 2D
+ E.filter(e=>e.o==2).forEach(e=>{const i=e.a,j=e.b;if(i>=A.length||j>=A.length)return;const v=[A[j].x-A[i].x,A[j].y-A[i].y],cr=k=>v[0]*(A[k].y-A[i].y)-v[1]*(A[k].x-A[i].x);
+  nb2[i].filter(k=>k!=j&&k<A.length).forEach(a=>nb2[j].filter(k=>k!=i&&k<A.length).forEach(d=>{const r=e.r,ra=rmap.get(key(i,a)),rd=rmap.get(key(j,d)),cis=cr(a)*cr(d)>0,pa=[-ra*.5,ra*.866],pd=[r+rd*.5,(cis?1:-1)*rd*.866];C.push([a,d,Math.hypot(pd[0]-pa[0],pd[1]-pa[1]),.4]);near.add(key(a,d))}))});
+ for(let it=0;it<1400;it++){
+  for(const [i,j,t,w] of C){const a=P[i].p,b=P[j].p,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],d=Math.hypot(dx,dy,dz)||1e-6,f=w*(d-t)/d/2;a[0]+=dx*f;a[1]+=dy*f;a[2]+=dz*f;b[0]-=dx*f;b[1]-=dy*f;b[2]-=dz*f}
+  if(it%2==0)for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){if(near.has(i*N+j))continue;const a=P[i].p,b=P[j].p,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],d=Math.hypot(dx,dy,dz)||1e-6,mn=(P[i].el=='H'||P[j].el=='H')?2.3:2.75;if(d<mn){const f=.12*(d-mn)/d/2;a[0]+=dx*f;a[1]+=dy*f;a[2]+=dz*f;b[0]-=dx*f;b[1]-=dy*f;b[2]-=dz*f}}
+ }
+ const cen=[0,1,2].map(k=>P.reduce((s,q)=>s+q.p[k],0)/(N||1));P.forEach(q=>q.p=sub(q.p,cen));
+ // pares libres
+ const lp=[];
+ an.info.forEach((x,c)=>{if(!x.E||HAL.includes(x.el))return;const pc=P[c].p,vs=nb2[c].map(j=>nz(sub(P[j].p,pc)));if(!vs.length)return;const s=nz(vs.reduce((a,v)=>sub(a,v),[0,0,0]));
+  if(x.E==1)lp.push({c,v:s});
+  else if(x.E==2&&vs.length==2){const n=nz(cross(vs[0],vs[1])),h=54.75*D;[1,-1].forEach(g=>lp.push({c,v:nz(s.map((z,k)=>z*Math.cos(h)+g*n[k]*Math.sin(h)))}))}
+  else if(x.E==2&&vs.length==1){const j=nb2[c][0],o=nb2[j].filter(q=>q!=c),n=o.length>=2?nz(cross(sub(P[o[0]].p,P[j].p),sub(P[o[1]].p,P[j].p))):nz(cross(vs[0],[.3,1,.1])),u=nz(cross(n,vs[0]));[1,-1].forEach(g=>lp.push({c,v:nz(vs[0].map((z,k)=>-z*.5+g*u[k]*.866))}))}});
+ return{atoms:P,bonds:E,lp,lpLen:1,nb2,nHeavy:A.length};
+}
+
+// ---------- panel del modo libre ----------
+const GEO={'40':['Tetraédrica','109.5°'],'31':['Piramidal trigonal','< 109.5°'],'22':['Angular','< 109.5°'],'30':['Trigonal plana','120°'],'21':['Angular','< 120°'],'20':['Lineal','180°']};
+const guessName=()=>{const g=AN.groups.filter(x=>!x.base).map(x=>x.name);return g.length?g.join(' + '):(AN.groups.length?'Alcano':'Mi molécula')};
+function showFree(){
+ mode='free';selAng=null;selRow=null;
+ const an=AN,P=model.atoms,nb2=model.nb2;
+ // TRPECV por átomo central
+ const cen={};an.info.forEach((x,c)=>{if(x.X<2||x.el=='H')return;const k=''+x.X+x.E,geo=GEO[k]||['—','—'];let s=0,n=0;const ns=nb2[c];for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){s+=angOf(sub(P[ns[i]].p,P[c].p),sub(P[ns[j]].p,P[c].p));n++}
+  const kk=x.el+x.hyb+k;cen[kk]=cen[kk]||{x,geo,s:0,n:0,c:0};cen[kk].s+=n?s/n:0;cen[kk].n++});
+ // longitudes y ángulos medidos
+ const bl={};model.bonds.forEach(e=>{const a=P[e.a].el,b=P[e.b].el,o=e.o,sy=o==1.5?'⋯':o==2?'=':o==3?'≡':'–',name=[a,b].sort((x,y)=>x=='C'?-1:y=='C'?1:x<y?-1:1).join(sy),d=Math.hypot(...sub(P[e.a].p,P[e.b].p));bl[name]=bl[name]||{s:0,n:0};bl[name].s+=d;bl[name].n++});
+ const g={};nb2.forEach((ns,c)=>{if(c>=model.nHeavy||ns.length<2)return;const x=an.info[c];for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=angOf(sub(P[ns[i]].p,P[c].p),sub(P[ns[j]].p,P[c].p)),e=[P[ns[i]].el,P[ns[j]].el].sort(),k=e.join()+x.el+x.hyb+Math.round(a);g[k]=g[k]||{name:`${e[0]}–${x.el}–${e[1]} (${x.el} ${x.hyb})`,a:0,tr:[]};g[k].a+=a;g[k].tr.push([c,ns[i],ns[j]])}});
+ angGroups=Object.values(g).map(x=>({...x,a:x.a/x.tr.length})).sort((a,b)=>a.name.localeCompare(b.name)||a.a-b.a);
+ const fg=an.groups.filter(x=>!x.base),gnames=fg.map(x=>x.name);
+ const sv=SV.map((m,i)=>{let rel='—';if(m.formula==an.formula){if(JSON.stringify(m.S)==JSON.stringify(S))rel='es esta misma';else{const a=[...m.groups].sort().join(),b=[...gnames].sort().join();rel=a!=b?'<b>isómero de función</b>':'<b>isómero de cadena, posición o geométrico</b>'}}
+  return`<tr><td>${m.name}</td><td>${m.formula}</td><td>${rel}</td><td><button data-sv="load" data-i="${i}">Cargar</button> <button data-sv="del" data-i="${i}">Quitar</button></td></tr>`}).join('');
+ $('#info').innerHTML=!S.atoms.length?'<h2>Lienzo vacío</h2><p class="nm">Coloque un carbono arriba o cargue un ejemplo de prueba.</p>':
+ `<h2>${an.formula}</h2><div class="nm">${curName||'Su molécula'} · ${an.nAt} átomos con H · ${an.nAt*3-6} modos normales</div>
+ ${an.err?'<p class="note warn">Hay un átomo (en rojo) con más enlaces de los que permite su valencia. Corríjalo para que el modelo sea real.</p>':''}
+ <h3>Grupos funcionales detectados</h3><div class="gch">${gnames.length?gnames.map(n=>`<b>${n}</b>`).join(''):'<b>Ninguno: hidrocarburo saturado</b>'}</div>
+ <h3>Cada átomo central según la TRPECV</h3><div class="scroll"><table><thead><tr><th>Átomo</th><th>AXE</th><th>Geometría</th><th>Ideal</th><th>Medido</th></tr></thead><tbody>${Object.values(cen).map(r=>`<tr><td>${r.x.el} ${r.x.hyb}${r.n>1?' ×'+r.n:''}</td><td>AX${sb(r.x.X)}${r.x.E?'E'+(r.x.E>1?sb(r.x.E):''):''}</td><td>${r.geo[0]}</td><td>${r.geo[1]}</td><td>${(r.s/r.n).toFixed(1)}°</td></tr>`).join('')}</tbody></table></div>
+ <h3>Longitudes de enlace</h3><table><tbody>${Object.entries(bl).map(([k,v])=>`<tr><td>${k}</td><td>${(v.s/v.n).toFixed(2)} Å</td><td>×${v.n}</td></tr>`).join('')}</tbody></table>
+ ${angTable()}
+ <h3>Comparar isómeros</h3><p style="margin:0 0 8px;font-size:15px">Guarde varias estructuras: si comparten fórmula, le digo qué tipo de isómeros son.</p>
+ <button class="big" data-sv="save">Guardar esta molécula</button>
+ ${SV.length?`<div class="scroll sv" style="margin-top:8px"><table><thead><tr><th>Nombre</th><th>Fórmula</th><th>Respecto a la actual</th><th></th></tr></thead><tbody>${sv}</tbody></table></div>`:''}`;
+ // espectro y tabla de grupos
+ spec={bands:an.bands,inactive:[],sel:null};
+ $('#irT').textContent=S.atoms.length?`Espectro IR simulado de ${an.formula}`:'Espectro IR';
+ const top=fg[0];
+ $('#irP').textContent=!S.atoms.length?'Arme una molécula para ver su espectro.':top?`Busque primero la banda de ${top.name.toLowerCase()}: ${top.bands.filter(b=>b.lab).map(b=>b.lab+' ≈'+b.nu).slice(0,2).join(', ')} cm⁻¹. Por debajo de 1500 cm⁻¹ está la «huella dactilar», única de cada molécula.`:'Solo C–H sp³: bandas cerca de 2900, 1460 y 1375 cm⁻¹. Así se ve un alcano.';
+ $('#irN').textContent='Espectro construido con una tabla de frecuencias de grupo: muestra las bandas diagnósticas, no todos los modos. Escala comprimida por encima de 2000 cm⁻¹.';
+ $('#mtT').textContent='Bandas características';
+ $('#cnt').textContent=S.atoms.length?`${an.nAt} átomos → 3N−6 = ${an.nAt*3-6} modos normales. Un espectro real tendría más bandas; aquí van las que identifican cada grupo. Toque una fila para marcarla.`:'';
+ $('#mt thead').innerHTML='<tr><th>Grupo</th><th>Banda</th><th>ν (cm⁻¹)</th><th>Rango típico</th><th>Intensidad</th></tr>';
+ setRows(an.groups.flatMap(gr=>gr.bands.filter(b=>b.lab||b.range).map(b=>({nu:b.nu,h:`<td>${gr.name}${gr.n>1?' ×'+gr.n:''}</td><td>${b.lab||'—'}</td><td>${b.nu}</td><td>${b.range}</td><td>${b.I>=.7?'fuerte':b.I>=.3?'media':'débil'}${b.w>=80?', ancha':''}</td>`}))));
+ drawSpec();updAR();
+}
+function changed(keepName){
+ if(!keepName)curName='';
+ try{localStorage.setItem('ml-s',JSON.stringify(S))}catch(e){}
+ AN=analyze();drawEd();
+ model=S.atoms.length?embed(AN):{atoms:[],bonds:[],lp:[],nb2:[],nHeavy:0};
+ if(mode=='free')showFree();
+}
+
+// ---------- pestañas ----------
+function setMode(m){
+ const fr=m=='free';$('#tEx').setAttribute('aria-selected',!fr);$('#tFr').setAttribute('aria-selected',fr);
+ $('#chips').hidden=fr;$('#edSec').hidden=!fr;
+ $('#sub').textContent=fr?'Arme su propia molécula: coloque átomos, decida enlaces simples, dobles o triples, y vea cómo la TRPECV la acomoda en 3D, qué grupos funcionales tiene y su espectro IR.':'Elija una molécula, gírela arrastrando y compare el ángulo ideal de la TRPECV con el real. Abajo, su espectro infrarrojo simulado.';
+ mode=m;resetView();
+ if(fr){if(!AN){let ok=false;try{const t=JSON.parse(localStorage.getItem('ml-s'));if(t&&t.atoms&&t.atoms.length){S=t;nid=Math.max(0,...S.atoms.map(a=>a.id))+1;ok=true}}catch(e){}if(!ok)loadPre(PRE[0]);else fitEd()}changed(true)}
+ else showEx();
+}
+$('#tEx').addEventListener('click',()=>setMode('ex'));$('#tFr').addEventListener('click',()=>setMode('free'));
+new ResizeObserver(()=>{if(mode=='free')drawEd()}).observe(ed);
+
+// ======================= RENDER 3D =======================
+let W=0,H=0;
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(size).observe(cv);
+function sphere(x,y,r,col){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=col;ctx.fill();const gr=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.75)');gr.addColorStop(.45,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.4)');ctx.fillStyle=gr;ctx.fill()}
+function frame(){
+ requestAnimationFrame(frame);
+ if(auto&&!rdrag)R=mul(rot('y',.004),R);
+ ctx.clearRect(0,0,W,H);
+ if(!model||!model.atoms.length)return;
+ const st=getComputedStyle(document.documentElement),ink=st.getPropertyValue('--ink').trim(),lpc=st.getPropertyValue('--lp').trim();
+ const at=model.atoms,maxR=Math.max(...at.map(a=>Math.hypot(...a.p)),.5),k=Math.min(W,H)/(2*(maxR+.9))*zoom,cx=W/2,cy=H/2,cam=Math.max(14,maxR*4);
+ const Pj=v=>{const q=ap(v),s=cam/(cam-q[2]);return{x:cx+q[0]*k*s,y:cy-q[1]*k*s,z:q[2],s}};
+ const pp=at.map(a=>Pj(a.p)),items=[],hl=new Set(),few=at.length<=8;
+ if(selAng!=null&&angGroups[selAng])angGroups[selAng].tr.forEach(([c,i,j])=>{hl.add(c+'-'+i);hl.add(c+'-'+j);hl.add(i+'-'+c);hl.add(j+'-'+c)});
+ at.forEach((a,i)=>{const e=EL[a.el];items.push({z:pp[i].z,d:()=>sphere(pp[i].x,pp[i].y,Math.max(.22,e.r*.45)*k*pp[i].s,e.c)})});
+ model.bonds.forEach(b=>{
+  const A=pp[b.a],B=pp[b.b],ea=EL[at[b.a].el],eb=EL[at[b.b].el],Mx=(A.x+B.x)/2,My=(A.y+B.y)/2,mz=(A.z+B.z)/2,w=.15*k*(A.s+B.s)/2,on=hl.has(b.a+'-'+b.b);
+  const dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,o=b.o,offs=o==1?[0]:o==1.5?[-.7,.7]:o==2?[-.75,.75]:[-1.2,0,1.2],lw=o==1?w:w*.55;
+  const seg=(x1,y1,x2,y2,col,dash)=>{ctx.setLineDash(dash?[lw*1.2,lw*1.2]:[]);ctx.lineCap=dash?'butt':'round';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=lw+2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle=on?'#00a86b':col;ctx.lineWidth=lw;ctx.stroke();ctx.setLineDash([])};
+  const half=(P0,col,zz)=>items.push({z:zz,d:()=>offs.forEach((f,fi)=>{const ox=nx*f*lw,oy=ny*f*lw;seg(P0.x+ox,P0.y+oy,Mx+ox,My+oy,col,o==1.5&&fi==1)})});
+  half(A,ea.c,(A.z+mz)/2-.01);half(B,eb.c,(B.z+mz)/2-.01);
+  if(showLen&&(few||(at[b.a].el!='H'&&at[b.b].el!='H')))items.push({z:mz+.5,d:()=>{ctx.font='600 13px "Schibsted Grotesk",sans-serif';ctx.textAlign='center';ctx.fillStyle=ink;ctx.fillText(Math.hypot(...sub(at[b.a].p,at[b.b].p)).toFixed(2)+' Å',Mx-nx*(w+10),My-ny*(w+10)+4)}});
+ });
+ if(showLp)model.lp.forEach(L=>{const c=at[L.c].p,b=Pj(c.map((x,i)=>x+L.v[i]*.25)),t=Pj(c.map((x,i)=>x+L.v[i]*model.lpLen)),m={x:(b.x+t.x)/2,y:(b.y+t.y)/2},len=Math.hypot(t.x-b.x,t.y-b.y),wd=.3*k*((b.s+t.s)/2);
+  items.push({z:(b.z+t.z)/2,d:()=>{ctx.beginPath();ctx.ellipse(m.x,m.y,Math.max(len/2,wd),wd,Math.atan2(t.y-b.y,t.x-b.x),0,7);ctx.fillStyle=lpc;ctx.fill();ctx.strokeStyle='rgba(140,80,220,.55)';ctx.lineWidth=1;ctx.stroke();
+   [-.3,.3].forEach(o=>{const dx=(t.x-b.x)/(len||1),dy=(t.y-b.y)/(len||1);ctx.beginPath();ctx.arc(m.x+dx*len*.18-dy*wd*o,m.y+dy*len*.18+dx*wd*o,2.6,0,7);ctx.fillStyle='rgba(110,50,200,.9)';ctx.fill()})}})});
+ items.sort((a,b)=>a.z-b.z).forEach(it=>it.d());
+ if(selAng!=null&&angGroups[selAng]){
+  const[c,i,j]=angGroups[selAng].tr[0],o=at[c].p,a=nz(sub(at[i].p,o)),b=nz(sub(at[j].p,o)),rr=Math.min(Math.hypot(...sub(at[i].p,o)),Math.hypot(...sub(at[j].p,o)))*.42,om=Math.acos(Math.max(-1,Math.min(1,dot(a,b))));
+  let perp=null;if(Math.sin(om)<1e-3){const u=Math.abs(a[2])<.9?[0,0,1]:[1,0,0];perp=nz(cross(a,u))}
+  ctx.beginPath();for(let n=0;n<=30;n++){const t=n/30;let v;if(perp){const th=t*Math.PI;v=a.map((x,ii)=>x*Math.cos(th)+perp[ii]*Math.sin(th))}else{const s1=Math.sin((1-t)*om)/Math.sin(om),s2=Math.sin(t*om)/Math.sin(om);v=a.map((x,ii)=>x*s1+b[ii]*s2)}const q=Pj(o.map((x,ii)=>x+v[ii]*rr));n?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}
+  ctx.strokeStyle='#00a86b';ctx.lineWidth=3;ctx.stroke();
+  const mv=perp||nz(a.map((x,ii)=>x+b[ii])),q=Pj(o.map((x,ii)=>x+mv[ii]*rr*1.7));
+  ctx.font='800 16px "Schibsted Grotesk",sans-serif';ctx.textAlign='center';ctx.fillStyle='#00a86b';ctx.fillText(angGroups[selAng].a.toFixed(1)+'°',q.x,q.y);
+ }
+}
+let rdrag=null;
+cv.addEventListener('pointerdown',e=>{rdrag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!rdrag)return;const dx=e.clientX-rdrag.x,dy=e.clientY-rdrag.y;rdrag={x:e.clientX,y:e.clientY};R=mul(rot('x',dy*.01),mul(rot('y',dx*.01),R))});
+cv.addEventListener('pointerup',()=>rdrag=null);cv.addEventListener('pointercancel',()=>rdrag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(3,Math.max(.4,zoom*(e.deltaY<0?1.08:.93)))},{passive:false});
+const tog=(id,f)=>$(id).addEventListener('click',e=>{e.currentTarget.setAttribute('aria-pressed',f())});
+tog('#bRot',()=>auto=!auto);tog('#bLen',()=>showLen=!showLen);tog('#bLp',()=>showLp=!showLp);
+$('#bReset').addEventListener('click',resetView);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){auto=false;$('#bRot').setAttribute('aria-pressed',false)}
+// ======================= REALIDAD AUMENTADA (enlace + QR) =======================
+const arP=$('#arP');let arBase='';try{arBase=localStorage.getItem('ml-ra')||''}catch(e){}
+$('#arBase').value=arBase;
+const f2=x=>String(Math.round(x*100)/100);
+function arLink(){
+ if(!model||!model.atoms.length)return'';
+ const s=model.atoms.map(a=>[a.el,...a.p.map(f2)].join(',')).join(';')+'~'+model.bonds.map(b=>[b.a,b.b,b.o==1.5?'a':b.o].join('_')).join(';')+'~'+model.lp.map(l=>[l.c,...l.v.map(f2)].join(',')).join(';');
+ const name=mode=='ex'?M.f+' · '+M.n:(curName||AN.formula);
+ return arBase.replace(/#.*$/,'')+'#n='+encodeURIComponent(name)+'&m='+s;
+}
+updAR=function(){
+ if(arP.hidden)return;const qr=$('#qr');qr.innerHTML='';
+ if(!/^https:\/\/\S+/.test(arBase)){$('#arMsg').textContent='Primero escriba abajo la dirección https de su página RA (abra los pasos de publicación).';$('#arOpen').removeAttribute('href');$('#arLink').value='';qr.textContent='Aquí aparecerá el código QR.';return}
+ if(!model||!model.atoms.length){$('#arMsg').textContent='Arme o elija una molécula primero.';return}
+ const u=arLink();$('#arLink').value=u;$('#arOpen').href=u;
+ $('#arMsg').textContent='La molécula que ve aquí aparecerá en su teléfono, con sus longitudes y ángulos. Si cambia de molécula, el código se actualiza solo.';
+ try{if(typeof QRCode=='undefined')throw 0;new QRCode(qr,{text:u,width:220,height:220,colorDark:'#04140d',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L})}catch(e){qr.textContent='No pude generar el QR (molécula muy grande o sin conexión). Use «Copiar enlace» y envíeselo al teléfono.'}
+};
+$('#bAr').addEventListener('click',e=>{arP.hidden=!arP.hidden;e.currentTarget.setAttribute('aria-pressed',!arP.hidden);updAR();if(!arP.hidden)arP.scrollIntoView({block:'nearest'})});
+$('#arBase').addEventListener('change',e=>{let v=e.target.value.trim();if(v&&!/^https?:\/\//.test(v))v='https://'+v;v=v.replace(/^http:\/\//,'https://');e.target.value=v;arBase=v;try{localStorage.setItem('ml-ra',v)}catch(er){}updAR()});
+$('#arCopy').addEventListener('click',e=>{const u=$('#arLink').value,b=e.currentTarget;if(!u)return;const ok=()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar enlace',1500)};try{navigator.clipboard.writeText(u).then(ok,()=>{$('#arLink').select()})}catch(er){$('#arLink').select()}});
+size();showEx();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
